@@ -159,6 +159,43 @@ function level(percent) {
   return "normal"
 }
 
+// Read once when the shell starts: the processor's model and the graphics line from lspci.
+const HARDWARE_COMMAND = "grep -m1 '^model name' /proc/cpuinfo; echo " + SECTION +
+  "; lspci -mm 2>/dev/null | grep -E '\"(VGA compatible controller|3D controller|Display controller)\"' | head -1"
+
+function cpuModel(cpuinfo) {
+  const m = /^model name\s*:\s*(.+)$/m.exec(String(cpuinfo || ""))
+  return m ? m[1].trim() : ""
+}
+
+// "AMD Ryzen 5 5500U with Radeon Graphics" -> "Ryzen 5 5500U"
+function cpuName(cpuinfo) {
+  return cpuModel(cpuinfo)
+    .replace(/\s+with\s+.+$/i, "")
+    .replace(/\s*@.*$/, "")
+    .replace(/\((R|TM)\)/gi, "")
+    .replace(/\s+(CPU|Processor)\b/gi, "")
+    .replace(/^(AMD|Intel)\s+/i, "")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+// Integrated graphics are named in the processor's model ("with Radeon Graphics");
+// a card is named in the bracketed part of lspci's device field.
+function gpuName(lspciLine, cpuinfo) {
+  const integrated = /\swith\s+(.+Graphics)\s*$/i.exec(cpuModel(cpuinfo))
+  const fields = String(lspciLine || "").match(/"[^"]*"/g)
+  if (!fields || fields.length < 3) return ""
+  if (integrated) return integrated[1]
+  const device = fields[2].slice(1, -1)
+  const bracketed = /\[([^\]]+)\]/.exec(device)
+  return (bracketed ? bracketed[1] : device).trim()
+}
+
+function hardwareSubtitle(cpu, gpu) {
+  return [cpu, gpu].filter((s) => s).join(" · ")
+}
+
 // Everything the panel shows, from the previous and current snapshots.
 function readings(prev, cur, elapsedMs, netPeak) {
   const net = netRates(prev && prev.net, cur.net, elapsedMs)
@@ -181,6 +218,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     SECTION, SAMPLE_COMMAND, clampPercent, parseSample, parseCpu, cpuPercent, parseMemory,
     parseDiskStats, diskBusyPercent, diskRates, parseNet, netRates, netScale, parseDf,
-    formatBytes, formatRate, level, readings
+    formatBytes, formatRate, level, readings,
+    HARDWARE_COMMAND, cpuName, gpuName, hardwareSubtitle
   }
 }
