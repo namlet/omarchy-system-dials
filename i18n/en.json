@@ -1,0 +1,13 @@
+{
+  "bar.tooltip": "System dials",
+  "panel.title": "System",
+  "dial.cpu": "CPU",
+  "dial.memory": "Memory",
+  "dial.diskActivity": "Disk activity",
+  "dial.network": "Network",
+  "bar.diskSpace": "Disk space",
+  "detail.ofTotal": "%1 of %2",
+  "detail.readWrite": "R %1 · W %2",
+  "detail.downUp": "↓ %1 ↑ %2",
+  "detail.usedOfTotal": "%1 used of %2"
+}

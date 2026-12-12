@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "namlet.dials",
+  "name": "System Dials",
+  "version": "0.1.0",
+  "author": "Nathan Loyer",
+  "license": "MIT",
+  "description": "Bar icon that opens dials for CPU, memory, disk activity and network, and a bar for how full the disk is.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "System Dials",
+    "description": "CPU, memory, disk and network at a glance",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
