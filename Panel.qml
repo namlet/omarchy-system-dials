@@ -21,6 +21,8 @@ Panel {
   property var readings: null
   // Gauge glyph, shared by the bar button and the panel's hero.
   readonly property string glyph: "\u{F029A}"
+  // "Ryzen 5 5500U · Radeon Graphics", read once at startup: it never changes.
+  property string hardware: ""
 
   function takeSample(text) {
     var now = Date.now()
@@ -40,6 +42,19 @@ Panel {
     id: sampler
     command: ["sh", "-c", Model.SAMPLE_COMMAND]
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.takeSample(text) }
+  }
+
+  Process {
+    id: hardwareReader
+    command: ["sh", "-c", Model.HARDWARE_COMMAND]
+    running: true
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        var parts = text.split(Model.SECTION)
+        root.hardware = Model.hardwareSubtitle(Model.cpuName(parts[0]), Model.gpuName(parts[1], parts[0]))
+      }
+    }
   }
 
   // Polls only while the panel is open: there is no event for CPU load or
@@ -87,7 +102,7 @@ Panel {
         // Hero: the bar icon, large, with the title beside it, as Display and Sound do.
         Item {
           width: parent.width
-          implicitHeight: Math.max(heroIcon.implicitHeight, heroTitle.implicitHeight)
+          implicitHeight: Math.max(heroIcon.implicitHeight, heroLabels.implicitHeight)
 
           Text {
             id: heroIcon
@@ -100,19 +115,38 @@ Panel {
             anchors.verticalCenter: parent.verticalCenter
           }
 
-          Text {
-            id: heroTitle
+          Column {
+            id: heroLabels
             anchors.left: heroIcon.right
             anchors.leftMargin: Style.heroTitleInset(heroIcon.width)
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            textFormat: Text.PlainText
-            text: strings.t("panel.title", "System performance")
-            color: root.bar.foreground
-            font.family: root.bar.fontFamily
-            font.pixelSize: Style.font.title
-            font.bold: true
-            elide: Text.ElideRight
+            spacing: Style.space(2)
+
+            Text {
+              width: parent.width
+              textFormat: Text.PlainText
+              text: strings.t("panel.title", "System Performance")
+              color: root.bar.foreground
+              font.family: root.bar.fontFamily
+              font.pixelSize: Style.font.title
+              font.bold: true
+              elide: Text.ElideRight
+            }
+
+            // Processor and graphics, styled like the Display panel's specs line.
+            Text {
+              width: parent.width
+              visible: text !== ""
+              textFormat: Text.PlainText
+              text: root.hardware
+              color: Qt.darker(root.bar.foreground, 1.4)
+              font.family: root.bar.fontFamily
+              font.pixelSize: Style.font.caption
+              font.bold: true
+              font.letterSpacing: 1.2
+              elide: Text.ElideRight
+            }
           }
         }
 

@@ -12,10 +12,16 @@ test("the bar widget takes its size from its button", () => {
   assert.match(qml, /^  implicitHeight: button\.implicitHeight$/m)
 })
 
-test("the panel is titled System performance, with the bar's gauge beside it", () => {
+test("the panel is titled System Performance, with the bar's gauge beside it", () => {
   const qml = fs.readFileSync(path.join(__dirname, "..", "Panel.qml"), "utf8")
   const en = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "i18n", "en.json"), "utf8"))
-  assert.equal(en["panel.title"], "System performance")
+  assert.equal(en["panel.title"], "System Performance")
   // The button and the hero both draw root.glyph, so they can't drift apart.
   assert.equal(qml.match(/text: root\.glyph/g).length, 2)
+})
+
+test("the hero's subtitle is the processor and graphics from the model", () => {
+  const qml = fs.readFileSync(path.join(__dirname, "..", "Panel.qml"), "utf8")
+  assert.match(qml, /Model\.hardwareSubtitle\(Model\.cpuName\(parts\[0\]\), Model\.gpuName\(parts\[1\], parts\[0\]\)\)/)
+  assert.match(qml, /text: root\.hardware/)
 })

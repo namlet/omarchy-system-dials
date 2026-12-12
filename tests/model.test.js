@@ -116,3 +116,38 @@ test("the real sample command parses on this machine", () => {
   const r = Model.readings(a, b, 1000, 0)
   for (const key of ["cpu", "diskBusy", "netPercent"]) assert.ok(r[key] >= 0 && r[key] <= 100, key)
 })
+
+const CPUINFO = (model) => `processor\t: 0\nvendor_id\t: x\nmodel name\t: ${model}\nflags\t\t: fpu\n`
+const LSPCI = (vendor, device) => `05:00.0 "VGA compatible controller" "${vendor}" "${device}" -rc2 -p00 "${vendor}" "Device 0123"`
+
+test("the cpu name drops the vendor and marketing words", () => {
+  assert.equal(Model.cpuName(CPUINFO("AMD Ryzen 5 5500U with Radeon Graphics")), "Ryzen 5 5500U")
+  assert.equal(Model.cpuName(CPUINFO("Intel(R) Core(TM) i7-1165G7 @ 2.80GHz")), "Core i7-1165G7")
+  assert.equal(Model.cpuName(CPUINFO("AMD Ryzen 9 7950X 16-Core Processor")), "Ryzen 9 7950X 16-Core")
+  assert.equal(Model.cpuName("no model here"), "")
+})
+
+test("integrated graphics take the name the cpu gives them", () => {
+  const cpuinfo = CPUINFO("AMD Ryzen 5 5500U with Radeon Graphics")
+  assert.equal(Model.gpuName(LSPCI("Advanced Micro Devices, Inc. [AMD/ATI]", "Lucienne"), cpuinfo), "Radeon Graphics")
+})
+
+test("a graphics card's name comes from the bracketed part lspci gives", () => {
+  const cpuinfo = CPUINFO("AMD Ryzen 9 7950X 16-Core Processor")
+  assert.equal(Model.gpuName(LSPCI("Advanced Micro Devices, Inc. [AMD/ATI]", "Navi 23 [Radeon RX 6600/6600 XT/6600M]"), cpuinfo), "Radeon RX 6600/6600 XT/6600M")
+  assert.equal(Model.gpuName(LSPCI("Intel Corporation", "TigerLake-LP GT2 [Iris Xe Graphics]"), CPUINFO("Intel(R) Core(TM) i7-1165G7 @ 2.80GHz")), "Iris Xe Graphics")
+  assert.equal(Model.gpuName("", cpuinfo), "")
+})
+
+test("the subtitle joins what is known with a dot", () => {
+  assert.equal(Model.hardwareSubtitle("Ryzen 5 5500U", "Radeon Graphics"), "Ryzen 5 5500U · Radeon Graphics")
+  assert.equal(Model.hardwareSubtitle("Ryzen 5 5500U", ""), "Ryzen 5 5500U")
+  assert.equal(Model.hardwareSubtitle("", ""), "")
+})
+
+test("the hardware command names this machine's processor and graphics", () => {
+  const out = execFileSync("sh", ["-c", Model.HARDWARE_COMMAND], { encoding: "utf8" })
+  const [cpuinfo, lspci] = out.split(Model.SECTION)
+  assert.ok(Model.cpuName(cpuinfo).length > 0, "cpu")
+  assert.ok(Model.gpuName(lspci, cpuinfo).length > 0, "gpu")
+})
