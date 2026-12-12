@@ -72,7 +72,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.glyph
-    tooltipText: root.opened ? "" : strings.t("bar.tooltip", "System dials")
+    tooltipText: root.opened ? "" : strings.t("bar.tooltip", "System Performance")
     onPressed: root.toggle()
   }
 
