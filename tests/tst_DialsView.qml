@@ -64,6 +64,14 @@ Item {
       view.t = function(key, fallback) { return fallback }
     }
 
+    function test_dial_details_size_apart_from_the_bar() {
+      view.detailPixelSize = 11
+      view.dialDetailPixelSize = 10
+      for (var name of ["cpu", "memory", "diskActivity", "network"])
+        compare(find(name).detailPixelSize, 10)
+      compare(find("diskSpace").detailPixelSize, 11)
+    }
+
     function test_two_dials_per_row_fit_the_width() {
       compare(find("cpu").width, 152)
       verify(view.implicitHeight > 2 * 152)

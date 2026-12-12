@@ -21,6 +21,9 @@ Item {
   property int valuePixelSize: 18
   property int labelPixelSize: 12
   property int detailPixelSize: 10
+  // The dials' details are long ("R 1.50 MB/s · W 0 B/s") in a narrow column,
+  // so they can sit smaller than the disk bar's.
+  property int dialDetailPixelSize: detailPixelSize
   property int animationDuration: 400
 
   readonly property real dialSize: Math.floor((width - spacing) / 2)
@@ -53,7 +56,7 @@ Item {
       color: root.levelColor(value)
       trackColor: root.trackColor; textColor: root.textColor; mutedColor: root.mutedColor
       fontFamily: root.fontFamily; animationDuration: root.animationDuration
-      valuePixelSize: root.valuePixelSize; labelPixelSize: root.labelPixelSize; detailPixelSize: root.detailPixelSize
+      valuePixelSize: root.valuePixelSize; labelPixelSize: root.labelPixelSize; detailPixelSize: root.dialDetailPixelSize
     }
 
     Gauge {
@@ -65,7 +68,7 @@ Item {
       color: root.levelColor(value)
       trackColor: root.trackColor; textColor: root.textColor; mutedColor: root.mutedColor
       fontFamily: root.fontFamily; animationDuration: root.animationDuration
-      valuePixelSize: root.valuePixelSize; labelPixelSize: root.labelPixelSize; detailPixelSize: root.detailPixelSize
+      valuePixelSize: root.valuePixelSize; labelPixelSize: root.labelPixelSize; detailPixelSize: root.dialDetailPixelSize
     }
 
     Gauge {
@@ -77,7 +80,7 @@ Item {
       color: root.levelColor(value)
       trackColor: root.trackColor; textColor: root.textColor; mutedColor: root.mutedColor
       fontFamily: root.fontFamily; animationDuration: root.animationDuration
-      valuePixelSize: root.valuePixelSize; labelPixelSize: root.labelPixelSize; detailPixelSize: root.detailPixelSize
+      valuePixelSize: root.valuePixelSize; labelPixelSize: root.labelPixelSize; detailPixelSize: root.dialDetailPixelSize
     }
 
     Gauge {
@@ -92,7 +95,7 @@ Item {
       color: root.accent
       trackColor: root.trackColor; textColor: root.textColor; mutedColor: root.mutedColor
       fontFamily: root.fontFamily; animationDuration: root.animationDuration
-      valuePixelSize: root.valuePixelSize; labelPixelSize: root.labelPixelSize; detailPixelSize: root.detailPixelSize
+      valuePixelSize: root.valuePixelSize; labelPixelSize: root.labelPixelSize; detailPixelSize: root.dialDetailPixelSize
     }
   }
 

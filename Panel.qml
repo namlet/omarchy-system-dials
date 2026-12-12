@@ -129,6 +129,7 @@ Panel {
           valuePixelSize: Style.font.heading
           labelPixelSize: Style.font.body
           detailPixelSize: Style.font.bodySmall
+          dialDetailPixelSize: Style.font.caption
           animationDuration: Style.duration(400)
         }
       }

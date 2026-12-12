@@ -58,6 +58,11 @@ Window {
           textColor: "#c0caf5"
           mutedColor: "#565f89"
           trackColor: "#24283b"
+          // Panel.qml's Style.font tokens at the default 12px base size.
+          valuePixelSize: 16
+          labelPixelSize: 12
+          detailPixelSize: 11
+          dialDetailPixelSize: 10
           readings: ({
             cpu: 23,
             memory: { total: 16.4e9, used: 13.4e9, percent: 81.7 },

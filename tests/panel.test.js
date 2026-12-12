@@ -33,3 +33,9 @@ test("the bar button's tooltip matches the panel title", () => {
   assert.equal(en["bar.tooltip"], en["panel.title"])
   assert.match(qml, /strings\.t\("bar\.tooltip", "System Performance"\)/)
 })
+
+test("the dials' gray details sit a step below the disk bar's", () => {
+  const qml = fs.readFileSync(path.join(__dirname, "..", "Panel.qml"), "utf8")
+  assert.match(qml, /^ +detailPixelSize: Style\.font\.bodySmall$/m)
+  assert.match(qml, /^ +dialDetailPixelSize: Style\.font\.caption$/m)
+})
