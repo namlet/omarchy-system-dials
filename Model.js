@@ -152,6 +152,11 @@ function formatRate(bytesPerSecond) {
   return formatBytes(bytesPerSecond) + "/s"
 }
 
+// Disk read/write under the dial: a bare "0 B/s" doesn't read as idle, so zero gets a decimal.
+function formatDiskRate(bytesPerSecond) {
+  return (Number(bytesPerSecond) || 0) > 0 ? formatRate(bytesPerSecond) : "0.0 B/s"
+}
+
 // How worried a dial should look: CPU, memory or disk this busy for a while is worth noticing.
 function level(percent) {
   if (percent >= 90) return "urgent"
@@ -218,7 +223,7 @@ if (typeof module !== "undefined") {
   module.exports = {
     SECTION, SAMPLE_COMMAND, clampPercent, parseSample, parseCpu, cpuPercent, parseMemory,
     parseDiskStats, diskBusyPercent, diskRates, parseNet, netRates, netScale, parseDf,
-    formatBytes, formatRate, level, readings,
+    formatBytes, formatRate, formatDiskRate, level, readings,
     HARDWARE_COMMAND, cpuName, gpuName, hardwareSubtitle
   }
 }

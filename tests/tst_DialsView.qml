@@ -42,11 +42,16 @@ Item {
       }
       compare(find("cpu").value, 42)
       compare(find("memory").detail, "6.20 GB of 16.0 GB")
-      compare(find("diskActivity").detail, "R 1.50 MB/s · W 0 B/s")
+      compare(find("diskActivity").detail, "R 1.50 MB/s · W 0.0 B/s")
       compare(find("network").valueText, "2.53 MB/s")
       compare(find("network").detail, "↓ 2.50 MB/s ↑ 30.0 KB/s")
       compare(find("diskSpace").value, 54.6)
       compare(find("diskSpace").detail, "261 GB used of 478 GB")
+    }
+
+    function test_idle_disk_shows_zero_point_zero() {
+      view.readings = { diskRates: { read: 0, write: 2e6 } }
+      compare(find("diskActivity").detail, "R 0.0 B/s · W 2.00 MB/s")
     }
 
     function test_busy_dials_change_color() {

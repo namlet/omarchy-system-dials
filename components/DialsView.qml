@@ -76,7 +76,7 @@ Item {
       width: root.dialSize
       value: root.r.diskBusy || 0
       label: root.t("dial.diskActivity", "Disk activity")
-      detail: root.t("detail.readWrite", "R %1 · W %2").arg(Model.formatRate(root.rates.read)).arg(Model.formatRate(root.rates.write))
+      detail: root.t("detail.readWrite", "R %1 · W %2").arg(Model.formatDiskRate(root.rates.read)).arg(Model.formatDiskRate(root.rates.write))
       color: root.levelColor(value)
       trackColor: root.trackColor; textColor: root.textColor; mutedColor: root.mutedColor
       fontFamily: root.fontFamily; animationDuration: root.animationDuration

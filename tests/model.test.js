@@ -152,3 +152,12 @@ test("the hardware command names this machine's processor and graphics", () => {
   // CI runners have no graphics device, so lspci may list nothing there.
   if (lspci.trim()) assert.ok(Model.gpuName(lspci, cpuinfo).length > 0, "gpu")
 })
+
+test("an idle disk reads 0.0 B/s, busy ones format like any rate", () => {
+  assert.equal(Model.formatDiskRate(0), "0.0 B/s")
+  assert.equal(Model.formatDiskRate(undefined), "0.0 B/s")
+  assert.equal(Model.formatDiskRate(340e3), "340 KB/s")
+  assert.equal(Model.formatDiskRate(1.2e6), "1.20 MB/s")
+  // Network keeps the plain format.
+  assert.equal(Model.formatRate(0), "0 B/s")
+})
