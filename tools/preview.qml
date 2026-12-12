@@ -27,7 +27,8 @@ Window {
       id: card
       anchors.centerIn: parent
       width: 372
-      height: content.implicitHeight + 32
+      // Panel.qml lets the disk section sit 4px into the bottom padding.
+      height: content.implicitHeight + 32 - 4
       color: "#1a1b26"
       border.color: "#7aa2f7"
       border.width: 2

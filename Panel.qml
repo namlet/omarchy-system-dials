@@ -88,7 +88,9 @@ Panel {
 
     content: PanelKeyCatcher {
       anchors.fill: parent
-      implicitHeight: column.implicitHeight
+      // 4px short of what's drawn: the disk space section sits that much into
+      // the bottom padding, closer to the panel's edge.
+      implicitHeight: column.implicitHeight - Style.space(4)
       onCloseRequested: root.close()
       onTabRequested: function(direction) { root.switchPanel(direction) }
 

@@ -39,3 +39,10 @@ test("the dials' gray details sit a step below the disk bar's", () => {
   assert.match(qml, /^ +detailPixelSize: Style\.font\.bodySmall$/m)
   assert.match(qml, /^ +dialDetailPixelSize: Style\.font\.caption$/m)
 })
+
+test("the disk space section sits 4px into the panel's bottom padding", () => {
+  const qml = fs.readFileSync(path.join(__dirname, "..", "Panel.qml"), "utf8")
+  assert.match(qml, /^ +implicitHeight: column\.implicitHeight - Style\.space\(4\)$/m)
+  // The gap between the dials and the section stays the dials' own spacing.
+  assert.doesNotMatch(qml, /barGap|barDrop/)
+})
