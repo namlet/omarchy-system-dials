@@ -72,7 +72,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.glyph
-    tooltipText: root.opened ? "" : strings.t("bar.tooltip", "System dials")
+    tooltipText: root.opened ? "" : strings.t("bar.tooltip", "System Performance")
     onPressed: root.toggle()
   }
 
@@ -88,7 +88,9 @@ Panel {
 
     content: PanelKeyCatcher {
       anchors.fill: parent
-      implicitHeight: column.implicitHeight
+      // 4px short of what's drawn: the disk space section sits that much into
+      // the bottom padding, closer to the panel's edge.
+      implicitHeight: column.implicitHeight - Style.space(4)
       onCloseRequested: root.close()
       onTabRequested: function(direction) { root.switchPanel(direction) }
 
@@ -129,6 +131,7 @@ Panel {
           valuePixelSize: Style.font.heading
           labelPixelSize: Style.font.body
           detailPixelSize: Style.font.bodySmall
+          dialDetailPixelSize: Style.font.caption
           animationDuration: Style.duration(400)
         }
       }

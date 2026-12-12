@@ -27,7 +27,8 @@ Window {
       id: card
       anchors.centerIn: parent
       width: 372
-      height: content.implicitHeight + 32
+      // Panel.qml lets the disk section sit 4px into the bottom padding.
+      height: content.implicitHeight + 32 - 4
       color: "#1a1b26"
       border.color: "#7aa2f7"
       border.width: 2
@@ -58,6 +59,11 @@ Window {
           textColor: "#c0caf5"
           mutedColor: "#565f89"
           trackColor: "#24283b"
+          // Panel.qml's Style.font tokens at the default 12px base size.
+          valuePixelSize: 16
+          labelPixelSize: 12
+          detailPixelSize: 11
+          dialDetailPixelSize: 10
           readings: ({
             cpu: 23,
             memory: { total: 16.4e9, used: 13.4e9, percent: 81.7 },

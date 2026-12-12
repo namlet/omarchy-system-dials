@@ -26,3 +26,23 @@ test("the hero's subtitle is the processor and graphics from the model", () => {
   assert.match(qml, /Model\.hardwareSubtitle\(Model\.cpuName\(parts\[0\]\), Model\.gpuName\(parts\[1\], parts\[0\]\)\)/)
   assert.match(qml, /subtitle: root\.hardware/)
 })
+
+test("the bar button's tooltip matches the panel title", () => {
+  const qml = fs.readFileSync(path.join(__dirname, "..", "Panel.qml"), "utf8")
+  const en = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "i18n", "en.json"), "utf8"))
+  assert.equal(en["bar.tooltip"], en["panel.title"])
+  assert.match(qml, /strings\.t\("bar\.tooltip", "System Performance"\)/)
+})
+
+test("the dials' gray details sit a step below the disk bar's", () => {
+  const qml = fs.readFileSync(path.join(__dirname, "..", "Panel.qml"), "utf8")
+  assert.match(qml, /^ +detailPixelSize: Style\.font\.bodySmall$/m)
+  assert.match(qml, /^ +dialDetailPixelSize: Style\.font\.caption$/m)
+})
+
+test("the disk space section sits 4px into the panel's bottom padding", () => {
+  const qml = fs.readFileSync(path.join(__dirname, "..", "Panel.qml"), "utf8")
+  assert.match(qml, /^ +implicitHeight: column\.implicitHeight - Style\.space\(4\)$/m)
+  // The gap between the dials and the section stays the dials' own spacing.
+  assert.doesNotMatch(qml, /barGap|barDrop/)
+})

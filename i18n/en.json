@@ -1,5 +1,5 @@
 {
-  "bar.tooltip": "System dials",
+  "bar.tooltip": "System Performance",
   "panel.title": "System Performance",
   "dial.cpu": "CPU",
   "dial.memory": "Memory",
