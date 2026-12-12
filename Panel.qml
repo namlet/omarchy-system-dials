@@ -10,8 +10,8 @@ import "Model.js" as Model
 // sampling and drawing live in Model.js and components/.
 Panel {
   id: root
-  moduleName: "namlet.dials"
-  ipcTarget: "namlet.dials"
+  moduleName: "io.github.namlet.system-dials"
+  ipcTarget: "io.github.namlet.system-dials"
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -21,6 +21,8 @@ Panel {
   property var readings: null
   // Gauge glyph, shared by the bar button and the panel's hero.
   readonly property string glyph: "\u{F029A}"
+  // "Ryzen 5 5500U · Radeon Graphics", read once at startup: it never changes.
+  property string hardware: ""
 
   function takeSample(text) {
     var now = Date.now()
@@ -42,6 +44,19 @@ Panel {
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: root.takeSample(text) }
   }
 
+  Process {
+    id: hardwareReader
+    command: ["sh", "-c", Model.HARDWARE_COMMAND]
+    running: true
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: {
+        var parts = text.split(Model.SECTION)
+        root.hardware = Model.hardwareSubtitle(Model.cpuName(parts[0]), Model.gpuName(parts[1], parts[0]))
+      }
+    }
+  }
+
   // Polls only while the panel is open: there is no event for CPU load or
   // traffic, and a rate needs two readings a second apart. Closed, nothing runs.
   Timer {
@@ -57,7 +72,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.glyph
-    tooltipText: root.opened ? "" : strings.t("bar.tooltip", "System dials")
+    tooltipText: root.opened ? "" : strings.t("bar.tooltip", "System Performance")
     onPressed: root.toggle()
   }
 
@@ -73,7 +88,9 @@ Panel {
 
     content: PanelKeyCatcher {
       anchors.fill: parent
-      implicitHeight: column.implicitHeight
+      // 4px short of what's drawn: the disk space section sits that much into
+      // the bottom padding, closer to the panel's edge.
+      implicitHeight: column.implicitHeight - Style.space(4)
       onCloseRequested: root.close()
       onTabRequested: function(direction) { root.switchPanel(direction) }
 
@@ -84,36 +101,19 @@ Panel {
         anchors.top: parent.top
         spacing: Style.space(14)
 
-        // Hero: the bar icon, large, with the title beside it, as Display and Sound do.
-        Item {
+        // Hero: the bar icon, large, with the title and the hardware beside it,
+        // as Display and Sound do.
+        PanelHeader {
           width: parent.width
-          implicitHeight: Math.max(heroIcon.implicitHeight, heroTitle.implicitHeight)
-
-          Text {
-            id: heroIcon
-            textFormat: Text.PlainText
-            text: root.glyph
-            color: root.bar.foreground
-            font.family: root.bar.fontFamily
-            font.pixelSize: Style.font.display
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-          }
-
-          Text {
-            id: heroTitle
-            anchors.left: heroIcon.right
-            anchors.leftMargin: Style.heroTitleInset(heroIcon.width)
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            textFormat: Text.PlainText
-            text: strings.t("panel.title", "System performance")
-            color: root.bar.foreground
-            font.family: root.bar.fontFamily
-            font.pixelSize: Style.font.title
-            font.bold: true
-            elide: Text.ElideRight
-          }
+          glyph: root.glyph
+          title: strings.t("panel.title", "System Performance")
+          subtitle: root.hardware
+          color: root.bar.foreground
+          fontFamily: root.bar.fontFamily
+          glyphPixelSize: Style.font.display
+          titlePixelSize: Style.font.title
+          subtitlePixelSize: Style.font.caption
+          titleInset: Style.heroTitleInset(Style.font.display)
         }
 
         DialsView {
@@ -131,6 +131,7 @@ Panel {
           valuePixelSize: Style.font.heading
           labelPixelSize: Style.font.body
           detailPixelSize: Style.font.bodySmall
+          dialDetailPixelSize: Style.font.caption
           animationDuration: Style.duration(400)
         }
       }
