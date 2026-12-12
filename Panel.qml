@@ -10,8 +10,8 @@ import "Model.js" as Model
 // sampling and drawing live in Model.js and components/.
 Panel {
   id: root
-  moduleName: "namlet.dials"
-  ipcTarget: "namlet.dials"
+  moduleName: "io.github.namlet.system-dials"
+  ipcTarget: "io.github.namlet.system-dials"
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
@@ -99,55 +99,19 @@ Panel {
         anchors.top: parent.top
         spacing: Style.space(14)
 
-        // Hero: the bar icon, large, with the title beside it, as Display and Sound do.
-        Item {
+        // Hero: the bar icon, large, with the title and the hardware beside it,
+        // as Display and Sound do.
+        PanelHeader {
           width: parent.width
-          implicitHeight: Math.max(heroIcon.implicitHeight, heroLabels.implicitHeight)
-
-          Text {
-            id: heroIcon
-            textFormat: Text.PlainText
-            text: root.glyph
-            color: root.bar.foreground
-            font.family: root.bar.fontFamily
-            font.pixelSize: Style.font.display
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
-          }
-
-          Column {
-            id: heroLabels
-            anchors.left: heroIcon.right
-            anchors.leftMargin: Style.heroTitleInset(heroIcon.width)
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: Style.space(2)
-
-            Text {
-              width: parent.width
-              textFormat: Text.PlainText
-              text: strings.t("panel.title", "System Performance")
-              color: root.bar.foreground
-              font.family: root.bar.fontFamily
-              font.pixelSize: Style.font.title
-              font.bold: true
-              elide: Text.ElideRight
-            }
-
-            // Processor and graphics, styled like the Display panel's specs line.
-            Text {
-              width: parent.width
-              visible: text !== ""
-              textFormat: Text.PlainText
-              text: root.hardware
-              color: Qt.darker(root.bar.foreground, 1.4)
-              font.family: root.bar.fontFamily
-              font.pixelSize: Style.font.caption
-              font.bold: true
-              font.letterSpacing: 1.2
-              elide: Text.ElideRight
-            }
-          }
+          glyph: root.glyph
+          title: strings.t("panel.title", "System Performance")
+          subtitle: root.hardware
+          color: root.bar.foreground
+          fontFamily: root.bar.fontFamily
+          glyphPixelSize: Style.font.display
+          titlePixelSize: Style.font.title
+          subtitlePixelSize: Style.font.caption
+          titleInset: Style.heroTitleInset(Style.font.display)
         }
 
         DialsView {
