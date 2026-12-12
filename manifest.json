@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "namlet.dials",
+  "id": "io.github.namlet.system-dials",
   "name": "System Dials",
   "version": "0.1.0",
   "author": "Nathan Loyer",
