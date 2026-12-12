@@ -12,6 +12,8 @@ Panel {
   id: root
   moduleName: "namlet.dials"
   ipcTarget: "namlet.dials"
+  implicitWidth: button.implicitWidth
+  implicitHeight: button.implicitHeight
 
   property var previous: null
   property real previousAt: 0
