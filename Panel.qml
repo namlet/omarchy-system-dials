@@ -19,6 +19,8 @@ Panel {
   property real previousAt: 0
   property real netPeak: 0
   property var readings: null
+  // Gauge glyph, shared by the bar button and the panel's hero.
+  readonly property string glyph: "\u{F029A}"
 
   function takeSample(text) {
     var now = Date.now()
@@ -54,7 +56,7 @@ Panel {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: "\u{F029A}"
+    text: root.glyph
     tooltipText: root.opened ? "" : strings.t("bar.tooltip", "System dials")
     onPressed: root.toggle()
   }
@@ -82,13 +84,36 @@ Panel {
         anchors.top: parent.top
         spacing: Style.space(14)
 
-        Text {
-          textFormat: Text.PlainText
-          text: strings.t("panel.title", "System")
-          color: root.bar.foreground
-          font.family: root.bar.fontFamily
-          font.pixelSize: Style.font.title
-          font.bold: true
+        // Hero: the bar icon, large, with the title beside it, as Display and Sound do.
+        Item {
+          width: parent.width
+          implicitHeight: Math.max(heroIcon.implicitHeight, heroTitle.implicitHeight)
+
+          Text {
+            id: heroIcon
+            textFormat: Text.PlainText
+            text: root.glyph
+            color: root.bar.foreground
+            font.family: root.bar.fontFamily
+            font.pixelSize: Style.font.display
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+          }
+
+          Text {
+            id: heroTitle
+            anchors.left: heroIcon.right
+            anchors.leftMargin: Style.heroTitleInset(heroIcon.width)
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
+            text: strings.t("panel.title", "System performance")
+            color: root.bar.foreground
+            font.family: root.bar.fontFamily
+            font.pixelSize: Style.font.title
+            font.bold: true
+            elide: Text.ElideRight
+          }
         }
 
         DialsView {

@@ -1,6 +1,6 @@
 {
   "bar.tooltip": "System dials",
-  "panel.title": "System",
+  "panel.title": "System performance",
   "dial.cpu": "CPU",
   "dial.memory": "Memory",
   "dial.diskActivity": "Disk activity",
